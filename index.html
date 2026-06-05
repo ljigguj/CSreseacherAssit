@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>计算机科研全流程助手</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+:root{
+  --bg:#f1f5f9; --card:#ffffff; --primary:#4f46e5; --primary-d:#4338ca;
+  --text:#1e293b; --muted:#64748b; --border:#e2e8f0; --soft:#f8fafc;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
+.app{max-width:1180px;margin:0 auto;padding:0 16px 60px}
+header{background:linear-gradient(120deg,#4f46e5,#7c3aed);color:#fff;border-radius:0 0 22px 22px;padding:26px 28px 22px;margin:0 -16px 18px;box-shadow:0 8px 24px rgba(79,70,229,.25)}
+header h1{font-size:21px;font-weight:700;letter-spacing:.5px}
+header p{opacity:.85;font-size:13px;margin-top:4px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:18px;-webkit-overflow-scrolling:touch}
+.tab{flex:0 0 auto;background:var(--card);border:1px solid var(--border);color:var(--muted);padding:9px 16px;border-radius:11px;cursor:pointer;font-size:13.5px;font-weight:600;white-space:nowrap;transition:.15s;display:flex;align-items:center;gap:6px}
+.tab:hover{border-color:var(--primary);color:var(--primary)}
+.tab.active{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 4px 12px rgba(79,70,229,.3)}
+.tab .cnt{background:rgba(255,255,255,.25);border-radius:8px;padding:0 6px;font-size:11px}
+.tab:not(.active) .cnt{background:var(--soft);color:var(--muted)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.toolbar .ttl{font-size:17px;font-weight:700}
+.toolbar .ttl small{color:var(--muted);font-weight:500;font-size:12px;margin-left:6px}
+.right{display:flex;gap:8px;align-items:center}
+.search{border:1px solid var(--border);background:var(--card);border-radius:10px;padding:8px 12px;font-size:13px;width:190px;outline:none}
+.search:focus{border-color:var(--primary)}
+.btn{background:var(--primary);color:#fff;border:none;border-radius:10px;padding:9px 16px;font-size:13.5px;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap}
+.btn:hover{background:var(--primary-d)}
+.btn.ghost{background:var(--soft);color:var(--muted);border:1px solid var(--border)}
+.btn.ghost:hover{color:var(--text)}
+.btn.sm{padding:5px 11px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:16px 17px;box-shadow:0 1px 3px rgba(0,0,0,.04);transition:.15s;position:relative}
+.card:hover{box-shadow:0 6px 18px rgba(0,0,0,.08);transform:translateY(-2px)}
+.card .head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
+.card .name{font-size:15.5px;font-weight:700;line-height:1.35}
+.card .acts{display:flex;gap:4px;flex:0 0 auto}
+.iconbtn{border:none;background:var(--soft);color:var(--muted);width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:.15s}
+.iconbtn:hover{background:#eef2ff;color:var(--primary)}
+.iconbtn.del:hover{background:#fee2e2;color:#dc2626}
+.badges{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.badge{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:7px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.b-indigo{background:#eef2ff;color:#4f46e5}.b-green{background:#dcfce7;color:#16a34a}.b-red{background:#fee2e2;color:#dc2626}
+.b-amber{background:#fef3c7;color:#d97706}.b-blue{background:#dbeafe;color:#2563eb}.b-purple{background:#f3e8ff;color:#9333ea}
+.b-slate{background:#f1f5f9;color:#64748b}.b-pink{background:#fce7f3;color:#db2777}
+.row{display:flex;gap:6px;font-size:13px;margin:4px 0;color:var(--muted)}
+.row b{color:var(--text);font-weight:600}
+.desc{font-size:13px;color:var(--text);margin:7px 0;white-space:pre-wrap}
+.muted{color:var(--muted);font-size:12.5px}
+.cd{font-size:13px;font-weight:600;margin-top:6px;padding:5px 9px;border-radius:8px;display:inline-block}
+.cd.ok{background:#dcfce7;color:#16a34a}.cd.warn{background:#fef3c7;color:#d97706}.cd.danger{background:#fee2e2;color:#dc2626}.cd.over{background:#f1f5f9;color:#94a3b8}
+.formula{background:var(--soft);border:1px dashed var(--border);border-radius:10px;padding:12px 8px;margin:8px 0;overflow-x:auto;text-align:center;min-height:20px}
+.delta{font-weight:700}.delta.up{color:#16a34a}.delta.down{color:#dc2626}
+.empty{text-align:center;color:var(--muted);padding:60px 20px;background:var(--card);border:1px dashed var(--border);border-radius:15px}
+.empty .ic{font-size:40px;margin-bottom:10px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tag{font-size:11px;background:#eef2ff;color:#6366f1;padding:1px 8px;border-radius:6px}
+a.link{color:var(--primary);text-decoration:none;font-size:12.5px}
+a.link:hover{text-decoration:underline}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;padding:30px 14px;z-index:50;overflow-y:auto;backdrop-filter:blur(2px)}
+.modal{background:var(--card);border-radius:18px;width:100%;max-width:560px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.3);animation:pop .18s ease}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+.modal h2{font-size:17px;margin-bottom:16px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--border);border-radius:9px;padding:9px 11px;font-size:13.5px;font-family:inherit;outline:none;background:var(--card);color:var(--text)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary)}
+.field textarea{resize:vertical;min-height:62px}
+.field.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toggle{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13.5px;padding:7px 0}
+.toggle .sw{width:40px;height:22px;background:var(--border);border-radius:12px;position:relative;transition:.2s;flex:0 0 auto}
+.toggle .sw::after{content:"";position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:2px;left:2px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle.on .sw{background:var(--primary)}.toggle.on .sw::after{left:20px}
+.modlist{border:1px solid var(--border);border-radius:10px;max-height:160px;overflow-y:auto;padding:6px}
+.modlist .it{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;cursor:pointer;font-size:13px}
+.modlist .it:hover{background:var(--soft)}
+.modlist .it.sel{background:#eef2ff;color:var(--primary);font-weight:600}
+.modlist .it .ck{width:16px;height:16px;border:1.5px solid var(--border);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;flex:0 0 auto}
+.modlist .it.sel .ck{background:var(--primary);border-color:var(--primary);color:#fff}
+.mactions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.preview{margin-top:8px;background:var(--soft);border-radius:9px;padding:10px;text-align:center;overflow-x:auto;font-size:13px;color:var(--muted)}
+.combo-mods{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.metric-box{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:10px;padding:9px 12px;margin:8px 0;font-size:13px}
+.metric-box .arrow{color:var(--muted)}
+.note{font-size:12.5px;color:var(--muted);background:var(--soft);border-radius:8px;padding:7px 9px;margin-top:7px;white-space:pre-wrap}
+@media(max-width:560px){.field.two{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef,createContext,useContext}=React;
+
+/* ---------- 数据模型 ---------- */
+const TABS=[
+  {key:'venues',icon:'📚',label:'会议/期刊'},
+  {key:'modules',icon:'🧩',label:'模块 & 公式'},
+  {key:'combos',icon:'💡',label:'创意组合'},
+  {key:'submissions',icon:'📨',label:'投稿追踪'},
+  {key:'experiments',icon:'🧪',label:'实验记录'},
+  {key:'datasets',icon:'🗂️',label:'数据集 & SOTA'},
+];
+const KEYS=TABS.map(t=>t.key);
+
+const SCHEMAS={
+  venues:{title:'会议/期刊',fields:[
+    {k:'name',l:'名称',t:'text',req:1},
+    {k:'type',l:'类型',t:'select',o:['会议','期刊']},
+    {k:'impactFactor',l:'影响因子 (IF)',t:'text',ph:'如 8.4'},
+    {k:'jcr',l:'JCR 分区',t:'select',o:['-','Q1','Q2','Q3','Q4']},
+    {k:'casZone',l:'中科院分区',t:'select',o:['-','1区','2区','3区','4区']},
+    {k:'ccf',l:'CCF 分区',t:'select',o:['-','A','B','C']},
+    {k:'sci',l:'SCI 收录',t:'bool'},
+    {k:'casTop',l:'中科院 Top',t:'bool'},
+    {k:'openDate',l:'投稿开放',t:'date'},
+    {k:'deadline',l:'截稿时间',t:'date'},
+    {k:'fee',l:'版面费',t:'text',ph:'如 ¥3000 / 免费'},
+    {k:'url',l:'官网链接',t:'text',ph:'https://'},
+    {k:'note',l:'备注',t:'textarea'},
+  ]},
+  modules:{title:'论文模块',fields:[
+    {k:'name',l:'模块名称',t:'text',req:1},
+    {k:'category',l:'所属类别',t:'datalist',o:['Attention 注意力','Backbone 主干','Loss 损失','特征融合','归一化','上采样/下采样','Transformer','轻量化','其他']},
+    {k:'description',l:'功能描述（解决什么问题 / 提升什么指标）',t:'textarea'},
+    {k:'formula',l:'数学公式 (LaTeX)',t:'latex',ph:'如 \\\\mathrm{Attn}(Q,K,V)=\\\\mathrm{softmax}\\\\left(\\\\frac{QK^T}{\\\\sqrt{d_k}}\\\\right)V'},
+    {k:'source',l:'来源论文',t:'text',ph:'如 Attention Is All You Need'},
+    {k:'tags',l:'标签（逗号分隔）',t:'text',ph:'CV, Transformer'},
+  ]},
+  combos:{title:'创意组合',fields:[
+    {k:'name',l:'组合名称 / 灵感',t:'text',req:1},
+    {k:'moduleIds',l:'选择拼接的模块',t:'modules'},
+    {k:'task',l:'适用任务',t:'text',ph:'如 目标检测 / 语义分割'},
+    {k:'expectedEffect',l:'预期效果',t:'textarea',ph:'为什么这样组合可能涨点'},
+    {k:'verified',l:'验证状态',t:'select',o:['未验证','验证中','有效','无效']},
+    {k:'note',l:'备注',t:'textarea'},
+  ]},
+  submissions:{title:'投稿',fields:[
+    {k:'paperTitle',l:'论文标题',t:'text',req:1},
+    {k:'venueName',l:'投稿会议/期刊',t:'venue'},
+    {k:'status',l:'当前状态',t:'select',o:['撰写中','已投稿','在审','Major Revision','Minor Revision','接收','拒稿']},
+    {k:'submitDate',l:'投稿日期',t:'date'},
+    {k:'rebuttalDeadline',l:'Rebuttal/Revision 截止',t:'date'},
+    {k:'note',l:'备注',t:'textarea'},
+  ]},
+  experiments:{title:'实验记录',fields:[
+    {k:'name',l:'实验名称',t:'text',req:1},
+    {k:'dataset',l:'数据集',t:'text'},
+    {k:'baseline',l:'Baseline',t:'text'},
+    {k:'addedModule',l:'加入的模块',t:'text'},
+    {k:'metricName',l:'评测指标',t:'text',ph:'如 mAP / Acc / F1'},
+    {k:'baselineValue',l:'Baseline 数值',t:'number'},
+    {k:'newValue',l:'加模块后数值',t:'number'},
+    {k:'date',l:'日期',t:'date'},
+    {k:'note',l:'备注',t:'textarea'},
+  ]},
+  datasets:{title:'数据集',fields:[
+    {k:'name',l:'数据集名称',t:'text',req:1},
+    {k:'domain',l:'领域',t:'datalist',o:['CV','NLP','语音','多模态','图神经网络','推荐','其他']},
+    {k:'size',l:'规模',t:'text',ph:'如 120k 张图像'},
+    {k:'classes',l:'类别数',t:'text'},
+    {k:'metric',l:'评测指标',t:'text',ph:'如 mAP@0.5'},
+    {k:'sota',l:'当前 SOTA 成绩',t:'text'},
+    {k:'sotaMethod',l:'SOTA 方法',t:'text'},
+    {k:'note',l:'备注',t:'textarea'},
+  ]},
+};
+
+/* ---------- 工具函数 ---------- */
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+// 自适应存储：Claude 环境用 window.storage；打包成桌面 app/普通浏览器时自动改用 localStorage
+const store={
+  async get(k){
+    if(typeof window!=='undefined'&&window.storage){return await window.storage.get(k);}
+    const v=localStorage.getItem('csrt:'+k);return v!==null?{value:v}:null;
+  },
+  async set(k,v){
+    if(typeof window!=='undefined'&&window.storage){return await window.storage.set(k,v);}
+    localStorage.setItem('csrt:'+k,v);return {value:v};
+  }
+};
+function daysLeft(d){if(!d)return null;const t=new Date(d+'T23:59:59');return Math.ceil((t-new Date())/864e5);}
+function cdClass(n){if(n===null)return null;if(n<0)return'over';if(n<=7)return'danger';if(n<=21)return'warn';return'ok';}
+function cdText(n){if(n===null)return null;if(n<0)return'已截稿 '+(-n)+' 天';if(n===0)return'今天截稿！';return'距截稿 '+n+' 天';}
+
+/* ---------- 公式渲染 ---------- */
+function Formula({tex,display}){
+  const ref=useRef();
+  useEffect(()=>{
+    if(!ref.current)return;
+    if(window.katex){
+      try{window.katex.render(tex||'\\,',ref.current,{throwOnError:false,displayMode:!!display});}
+      catch(e){ref.current.textContent=tex||'';}
+    }else{ref.current.textContent=tex||'';}
+  },[tex,display]);
+  return <span ref={ref}></span>;
+}
+
+/* ---------- 表单 ---------- */
+function Field({f,val,set,modules,venues}){
+  if(f.t==='bool'){
+    return <div className={"toggle"+(val?' on':'')} onClick={()=>set(!val)}><div className="sw"></div><span>{f.l}</span></div>;
+  }
+  if(f.t==='textarea')return <div className="field"><label>{f.l}</label><textarea value={val||''} placeholder={f.ph||''} onChange={e=>set(e.target.value)}/></div>;
+  if(f.t==='select')return <div className="field"><label>{f.l}</label><select value={val||f.o[0]} onChange={e=>set(e.target.value)}>{f.o.map(o=><option key={o}>{o}</option>)}</select></div>;
+  if(f.t==='date')return <div className="field"><label>{f.l}</label><input type="date" value={val||''} onChange={e=>set(e.target.value)}/></div>;
+  if(f.t==='number')return <div className="field"><label>{f.l}</label><input type="number" step="any" value={val??''} placeholder={f.ph||''} onChange={e=>set(e.target.value)}/></div>;
+  if(f.t==='datalist'){const id='dl-'+f.k;return <div className="field"><label>{f.l}</label><input list={id} value={val||''} placeholder="选择或输入" onChange={e=>set(e.target.value)}/><datalist id={id}>{f.o.map(o=><option key={o} value={o}/>)}</datalist></div>;}
+  if(f.t==='venue'){const id='dl-venue';return <div className="field"><label>{f.l}</label><input list={id} value={val||''} placeholder="选择或输入" onChange={e=>set(e.target.value)}/><datalist id={id}>{venues.map(v=><option key={v.id} value={v.name}/>)}</datalist></div>;}
+  if(f.t==='latex'){
+    return <div className="field"><label>{f.l}</label>
+      <textarea value={val||''} placeholder={f.ph||''} onChange={e=>set(e.target.value)} style={{fontFamily:'monospace'}}/>
+      <div className="preview"><span style={{fontSize:'11px'}}>预览：</span><br/>{val?<Formula tex={val} display={true}/>:'（输入 LaTeX 后实时预览）'}</div>
+    </div>;
+  }
+  if(f.t==='modules'){
+    const sel=val||[];
+    const toggle=id=>set(sel.includes(id)?sel.filter(x=>x!==id):[...sel,id]);
+    return <div className="field"><label>{f.l}</label>
+      {modules.length===0?<div className="muted" style={{padding:'8px'}}>还没有模块，请先到「模块 &amp; 公式」添加</div>:
+      <div className="modlist">{modules.map(m=>{const on=sel.includes(m.id);return <div key={m.id} className={"it"+(on?' sel':'')} onClick={()=>toggle(m.id)}><span className="ck">{on?'✓':''}</span><span>{m.name}{m.category?' · '+m.category:''}</span></div>;})}</div>}
+    </div>;
+  }
+  return <div className="field"><label>{f.l}</label><input value={val||''} placeholder={f.ph||''} onChange={e=>set(e.target.value)}/></div>;
+}
+
+function FormModal({tabKey,item,isNew,onSave,onClose,modules,venues}){
+  const sc=SCHEMAS[tabKey];
+  const [form,setForm]=useState(item);
+  const upd=(k,v)=>setForm(f=>({...f,[k]:v}));
+  const submit=()=>{
+    const reqF=sc.fields.find(f=>f.req);
+    if(reqF&&!String(form[reqF.k]||'').trim()){alert('请填写「'+reqF.l+'」');return;}
+    onSave(form);
+  };
+  // 组合两列布局：对部分短字段成对显示
+  return <div className="overlay" onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
+    <div className="modal">
+      <h2>{isNew?'新增':'编辑'}{sc.title}</h2>
+      {sc.fields.map(f=>{
+        if(f.t==='bool')return null;
+        return <Field key={f.k} f={f} val={form[f.k]} set={v=>upd(f.k,v)} modules={modules} venues={venues}/>;
+      })}
+      {sc.fields.some(f=>f.t==='bool')&&<div style={{display:'flex',gap:'18px',flexWrap:'wrap'}}>
+        {sc.fields.filter(f=>f.t==='bool').map(f=><Field key={f.k} f={f} val={form[f.k]} set={v=>upd(f.k,v)} modules={modules} venues={venues}/>)}
+      </div>}
+      <div className="mactions">
+        <button className="btn ghost" onClick={onClose}>取消</button>
+        <button className="btn" onClick={submit}>保存</button>
+      </div>
+    </div>
+  </div>;
+}
+
+/* ---------- 各模块卡片 ---------- */
+function Badge({c,children}){return <span className={"badge "+(c||'')}>{children}</span>;}
+
+function VenueCard({it}){
+  const dl=daysLeft(it.deadline);
+  return <>
+    <div className="badges">
+      {it.type&&<Badge c="b-slate">{it.type}</Badge>}
+      {it.ccf&&it.ccf!=='-'&&<Badge c="b-red">CCF-{it.ccf}</Badge>}
+      {it.casZone&&it.casZone!=='-'&&<Badge c="b-purple">中科院{it.casZone}{it.casTop?' Top':''}</Badge>}
+      {it.jcr&&it.jcr!=='-'&&<Badge c="b-blue">JCR {it.jcr}</Badge>}
+      {it.sci&&<Badge c="b-green">SCI</Badge>}
+      {it.impactFactor&&<Badge c="b-amber">IF {it.impactFactor}</Badge>}
+    </div>
+    {it.openDate&&<div className="row"><b>开放：</b>{it.openDate}</div>}
+    {it.fee&&<div className="row"><b>版面费：</b>{it.fee}</div>}
+    {dl!==null&&<div className={"cd "+cdClass(dl)}>{cdText(dl)}　<span style={{opacity:.7,fontWeight:400}}>({it.deadline})</span></div>}
+    {it.note&&<div className="note">{it.note}</div>}
+    {it.url&&<div style={{marginTop:'6px'}}><a className="link" href={it.url} target="_blank" rel="noreferrer">官网 ↗</a></div>}
+  </>;
+}
+
+function ModuleCard({it}){
+  return <>
+    {it.category&&<div className="badges"><Badge c="b-indigo">{it.category}</Badge></div>}
+    {it.description&&<div className="desc">{it.description}</div>}
+    {it.formula&&<div className="formula"><Formula tex={it.formula} display={true}/></div>}
+    {it.source&&<div className="row"><b>来源：</b>{it.source}</div>}
+    {it.tags&&<div className="tags">{it.tags.split(/[,，]/).map((t,i)=>t.trim()&&<span key={i} className="tag">{t.trim()}</span>)}</div>}
+  </>;
+}
+
+function ComboCard({it,modules}){
+  const names=(it.moduleIds||[]).map(id=>{const m=modules.find(x=>x.id===id);return m?m.name:null;}).filter(Boolean);
+  const vc={'有效':'b-green','无效':'b-red','验证中':'b-amber','未验证':'b-slate'}[it.verified]||'b-slate';
+  return <>
+    <div className="badges"><Badge c={vc}>{it.verified||'未验证'}</Badge>{it.task&&<Badge c="b-blue">{it.task}</Badge>}</div>
+    {names.length>0&&<div className="combo-mods">{names.map((n,i)=><span key={i} className="badge b-indigo">🧩 {n}</span>)}</div>}
+    {names.length>1&&<div className="muted" style={{fontSize:'12px'}}>{names.join(' + ')}</div>}
+    {it.expectedEffect&&<div className="desc">{it.expectedEffect}</div>}
+    {it.note&&<div className="note">{it.note}</div>}
+  </>;
+}
+
+function SubmissionCard({it}){
+  const sc={'接收':'b-green','拒稿':'b-red','在审':'b-blue','Major Revision':'b-amber','Minor Revision':'b-amber','撰写中':'b-slate','已投稿':'b-indigo'}[it.status]||'b-slate';
+  const dl=daysLeft(it.rebuttalDeadline);
+  return <>
+    <div className="badges"><Badge c={sc}>{it.status}</Badge></div>
+    {it.venueName&&<div className="row"><b>投稿至：</b>{it.venueName}</div>}
+    {it.submitDate&&<div className="row"><b>投稿日：</b>{it.submitDate}</div>}
+    {dl!==null&&<div className={"cd "+cdClass(dl)}>Rebuttal {cdText(dl)}</div>}
+    {it.note&&<div className="note">{it.note}</div>}
+  </>;
+}
+
+function ExperimentCard({it}){
+  const a=parseFloat(it.baselineValue),b=parseFloat(it.newValue);
+  const ok=!isNaN(a)&&!isNaN(b);
+  const d=ok?(b-a):null;
+  return <>
+    <div className="badges">{it.dataset&&<Badge c="b-blue">{it.dataset}</Badge>}{it.addedModule&&<Badge c="b-indigo">+{it.addedModule}</Badge>}</div>
+    {it.baseline&&<div className="row"><b>Baseline：</b>{it.baseline}</div>}
+    {ok&&<div className="metric-box"><span>{it.metricName||'指标'}：</span><span>{a}</span><span className="arrow">→</span><b>{b}</b><span className={"delta "+(d>=0?'up':'down')}>{d>=0?'▲ +':'▼ '}{d.toFixed(2)}</span></div>}
+    {it.date&&<div className="muted">{it.date}</div>}
+    {it.note&&<div className="note">{it.note}</div>}
+  </>;
+}
+
+function DatasetCard({it}){
+  return <>
+    <div className="badges">{it.domain&&<Badge c="b-purple">{it.domain}</Badge>}{it.metric&&<Badge c="b-amber">{it.metric}</Badge>}</div>
+    {it.size&&<div className="row"><b>规模：</b>{it.size}</div>}
+    {it.classes&&<div className="row"><b>类别数：</b>{it.classes}</div>}
+    {it.sota&&<div className="metric-box"><span>SOTA：</span><b>{it.sota}</b>{it.sotaMethod&&<span className="muted">（{it.sotaMethod}）</span>}</div>}
+    {it.note&&<div className="note">{it.note}</div>}
+  </>;
+}
+
+function Card({tabKey,it,modules,onEdit,onDel}){
+  const title={venues:'name',modules:'name',combos:'name',submissions:'paperTitle',experiments:'name',datasets:'name'}[tabKey];
+  const body={venues:<VenueCard it={it}/>,modules:<ModuleCard it={it}/>,combos:<ComboCard it={it} modules={modules}/>,submissions:<SubmissionCard it={it}/>,experiments:<ExperimentCard it={it}/>,datasets:<DatasetCard it={it}/>}[tabKey];
+  return <div className="card">
+    <div className="head">
+      <div className="name">{it[title]||'(未命名)'}</div>
+      <div className="acts">
+        <button className="iconbtn" title="编辑" onClick={onEdit}>✎</button>
+        <button className="iconbtn del" title="删除" onClick={onDel}>🗑</button>
+      </div>
+    </div>
+    {body}
+  </div>;
+}
+
+/* ---------- 预置数据 ---------- */
+const SEED={
+  venues:[
+    {id:'v-aaai',name:'AAAI 2027',type:'会议',impactFactor:'',jcr:'-',casZone:'-',ccf:'A',sci:false,casTop:false,openDate:'2026-06-24',deadline:'2026-07-28',fee:'',url:'https://aaai.org/conference/aaai/aaai-27/',note:'人工智能顶会｜摘要截稿 7/21，全文 7/28 (UTC-12)；会议 2027.2.16-23 蒙特利尔'},
+    {id:'v-cvpr',name:'CVPR 2027',type:'会议',impactFactor:'',jcr:'-',casZone:'-',ccf:'A',sci:false,casTop:false,openDate:'',deadline:'2026-11-13',fee:'',url:'https://cvpr.thecvf.com/',note:'计算机视觉顶会｜截稿时间按往年规律推测(约11月初)，以官网为准'},
+    {id:'v-iccv',name:'ICCV 2027',type:'会议',impactFactor:'',jcr:'-',casZone:'-',ccf:'A',sci:false,casTop:false,openDate:'',deadline:'2027-03-08',fee:'',url:'https://iccv.thecvf.com/',note:'计算机视觉顶会(奇数年举办)｜截稿约2027年3月，暂定'},
+    {id:'v-eccv',name:'ECCV 2026',type:'会议',impactFactor:'',jcr:'-',casZone:'-',ccf:'B',sci:false,casTop:false,openDate:'',deadline:'2026-03-05',fee:'',url:'https://eccv.ecva.net/',note:'计算机视觉顶会(偶数年)｜本届已截稿；会议 2026.9.10-13'},
+    {id:'v-neurips',name:'NeurIPS 2026',type:'会议',impactFactor:'',jcr:'-',casZone:'-',ccf:'A',sci:false,casTop:false,openDate:'',deadline:'2026-05-15',fee:'',url:'https://neurips.cc/',note:'机器学习顶会｜约5月中截稿(暂定)；会议 2026.12.6-12'},
+    {id:'v-icml',name:'ICML 2027',type:'会议',impactFactor:'',jcr:'-',casZone:'-',ccf:'A',sci:false,casTop:false,openDate:'',deadline:'2027-01-28',fee:'',url:'https://icml.cc/',note:'机器学习顶会｜截稿约2027年1月底，暂定'},
+    {id:'v-iclr',name:'ICLR 2027',type:'会议',impactFactor:'',jcr:'-',casZone:'-',ccf:'-',sci:false,casTop:false,openDate:'',deadline:'2026-09-24',fee:'',url:'https://iclr.cc/',note:'深度学习公认顶会(未列入CCF推荐目录)｜截稿约9月底，暂定'},
+    {id:'v-ijcai',name:'IJCAI 2027',type:'会议',impactFactor:'',jcr:'-',casZone:'-',ccf:'A',sci:false,casTop:false,openDate:'',deadline:'2027-01-19',fee:'',url:'https://www.ijcai.org/',note:'人工智能顶会｜截稿约1月中下旬，暂定'},
+    {id:'v-acl',name:'ACL 2026',type:'会议',impactFactor:'',jcr:'-',casZone:'-',ccf:'A',sci:false,casTop:false,openDate:'',deadline:'2026-01-05',fee:'',url:'https://www.aclweb.org/',note:'自然语言处理顶会｜走 ARR 滚动投稿，本届已截稿'},
+    {id:'v-tpami',name:'IEEE TPAMI',type:'期刊',impactFactor:'≈20.8',jcr:'Q1',casZone:'1区',ccf:'A',sci:true,casTop:true,openDate:'',deadline:'',fee:'可选开放获取',url:'https://www.computer.org/csdl/journal/tp',note:'模式识别与机器智能顶刊，CS 领域最高 IF 之一(影响因子随年份更新)'},
+    {id:'v-ijcv',name:'IJCV',type:'期刊',impactFactor:'≈11.6',jcr:'Q1',casZone:'1区',ccf:'A',sci:true,casTop:true,openDate:'',deadline:'',fee:'可选开放获取',url:'https://www.springer.com/journal/11263',note:'计算机视觉顶刊(影响因子随年份更新)'},
+    {id:'v-tip',name:'IEEE TIP',type:'期刊',impactFactor:'≈10.8',jcr:'Q1',casZone:'1区',ccf:'A',sci:true,casTop:true,openDate:'',deadline:'',fee:'可选开放获取',url:'https://www.computer.org/csdl/journal/ip',note:'图像处理顶刊(影响因子随年份更新)'},
+  ],
+  modules:[
+    {id:'m-attn',name:'Self-Attention 自注意力',category:'Attention 注意力',description:'通过 Query-Key 相似度对 Value 加权求和，建模序列中任意两位置的依赖关系',formula:'\\mathrm{Attention}(Q,K,V)=\\mathrm{softmax}\\!\\left(\\frac{QK^{\\top}}{\\sqrt{d_k}}\\right)V',source:'Attention Is All You Need (NeurIPS 2017)',tags:'Transformer, NLP, CV'},
+    {id:'m-mha',name:'Multi-Head Attention 多头注意力',category:'Attention 注意力',description:'并行多组注意力在不同子空间提取特征后拼接，增强表达能力',formula:'\\mathrm{MultiHead}(Q,K,V)=\\mathrm{Concat}(\\mathrm{head}_1,\\dots,\\mathrm{head}_h)\\,W^{O}',source:'Attention Is All You Need (NeurIPS 2017)',tags:'Transformer'},
+    {id:'m-res',name:'Residual Connection 残差连接',category:'Backbone 主干',description:'让网络学习残差映射 F(x)，缓解深层网络梯度消失与退化问题',formula:'y=\\mathcal{F}(x,\\{W_i\\})+x',source:'Deep Residual Learning (ResNet, CVPR 2016)',tags:'CNN, 深度网络'},
+    {id:'m-bn',name:'Batch Normalization 批归一化',category:'归一化',description:'对每个 mini-batch 做归一化，加速收敛、稳定训练',formula:'\\hat{x}_i=\\frac{x_i-\\mu_{\\mathcal{B}}}{\\sqrt{\\sigma_{\\mathcal{B}}^{2}+\\epsilon}},\\quad y_i=\\gamma\\hat{x}_i+\\beta',source:'Batch Normalization (ICML 2015)',tags:'CNN'},
+    {id:'m-ln',name:'Layer Normalization 层归一化',category:'归一化',description:'在特征维度上归一化，Transformer 标配，对 batch 大小不敏感',formula:'\\mathrm{LN}(x)=\\gamma\\odot\\frac{x-\\mu}{\\sqrt{\\sigma^{2}+\\epsilon}}+\\beta',source:'Layer Normalization (2016)',tags:'Transformer'},
+    {id:'m-se',name:'SE 通道注意力',category:'Attention 注意力',description:'Squeeze-and-Excitation：建模通道间关系，自适应重标定各通道权重，几乎不增加计算量',formula:'s=\\sigma\\!\\big(W_2\\,\\delta(W_1 z)\\big),\\quad \\tilde{x}_c=s_c\\cdot x_c',source:'Squeeze-and-Excitation Networks (CVPR 2018)',tags:'CV, 即插即用'},
+    {id:'m-ce',name:'Cross-Entropy Loss 交叉熵损失',category:'Loss 损失',description:'分类任务最常用损失，衡量预测分布与真实分布的差异',formula:'\\mathcal{L}_{\\mathrm{CE}}=-\\sum_{i=1}^{C}y_i\\log(\\hat{y}_i)',source:'',tags:'分类'},
+    {id:'m-focal',name:'Focal Loss',category:'Loss 损失',description:'降低易分样本权重，缓解目标检测中正负样本/类别极度不平衡',formula:'\\mathrm{FL}(p_t)=-\\alpha_t(1-p_t)^{\\gamma}\\log(p_t)',source:'Focal Loss for Dense Object Detection (RetinaNet, ICCV 2017)',tags:'目标检测'},
+    {id:'m-dice',name:'Dice Loss',category:'Loss 损失',description:'直接优化预测与标签的重叠度，缓解分割中前景/背景不平衡',formula:'\\mathcal{L}_{\\mathrm{Dice}}=1-\\frac{2\\sum_i p_i g_i}{\\sum_i p_i+\\sum_i g_i}',source:'',tags:'语义分割'},
+    {id:'m-conv',name:'Convolution 卷积',category:'Backbone 主干',description:'局部感受野提取空间特征，CNN 的基本算子',formula:'(I*K)(i,j)=\\sum_{m}\\sum_{n}I(i+m,j+n)\\,K(m,n)',source:'',tags:'CNN'},
+    {id:'m-softmax',name:'Softmax',category:'其他',description:'将实数向量映射为概率分布，输出层与注意力中广泛使用',formula:'\\mathrm{softmax}(z_i)=\\frac{e^{z_i}}{\\sum_{j=1}^{K}e^{z_j}}',source:'',tags:'基础'},
+    {id:'m-gelu',name:'GELU 激活函数',category:'其他',description:'高斯误差线性单元，Transformer 常用的平滑激活函数',formula:'\\mathrm{GELU}(x)=x\\cdot\\Phi(x)=x\\cdot\\tfrac{1}{2}\\!\\left[1+\\mathrm{erf}\\!\\left(\\tfrac{x}{\\sqrt{2}}\\right)\\right]',source:'GELU (2016)',tags:'激活函数'},
+  ],
+  datasets:[
+    {id:'d-imagenet',name:'ImageNet (ILSVRC)',domain:'CV',size:'约128万张训练图',classes:'1000',metric:'Top-1 Accuracy',sota:'约 92%+',sotaMethod:'ViT / CoCa 等大模型',note:'图像分类标准基准(SOTA 随时更新)'},
+    {id:'d-coco',name:'MS COCO',domain:'CV',size:'约12万张图',classes:'80',metric:'mAP@[.5:.95]',sota:'约 66 box AP',sotaMethod:'Co-DETR / DINO 等',note:'目标检测与实例分割基准'},
+    {id:'d-city',name:'Cityscapes',domain:'CV',size:'5000 张精标注图',classes:'19',metric:'mIoU',sota:'约 86%+',sotaMethod:'',note:'城市街景语义分割基准'},
+    {id:'d-glue',name:'GLUE',domain:'NLP',size:'多任务集合',classes:'-',metric:'平均分',sota:'约 91+',sotaMethod:'',note:'自然语言理解基准'},
+  ],
+  combos:[
+    {id:'c-sere',name:'SE + 残差：即插即用通道注意力增强',moduleIds:['m-se','m-res'],task:'图像分类 / 目标检测',expectedEffect:'在残差块中嵌入 SE 模块，几乎不增加计算量即可增强通道特征表达，常带来约 0.5~1% 精度提升（即 SENet 思路）',verified:'有效',note:'示例组合，可随时删除'},
+  ],
+  experiments:[
+    {id:'e-se',name:'ResNet-50 + SE 消融实验',dataset:'ImageNet',baseline:'ResNet-50',addedModule:'SE 通道注意力',metricName:'Top-1 Acc',baselineValue:'76.1',newValue:'77.6',date:'',note:'示例数据，可随时删除'},
+  ],
+};
+
+/* ---------- 主应用 ---------- */
+function App(){
+  const empty={};KEYS.forEach(k=>empty[k]=[]);
+  const [data,setData]=useState(empty);
+  const [tab,setTab]=useState('venues');
+  const [q,setQ]=useState('');
+  const [modal,setModal]=useState(null);
+  const [ready,setReady]=useState(false);
+
+  useEffect(()=>{(async()=>{
+    const next={};KEYS.forEach(k=>next[k]=[]);
+    let seeded=false;
+    try{const s=await store.get('seeded');if(s&&s.value)seeded=true;}catch(e){}
+    for(const k of KEYS){
+      try{const r=await store.get(k);if(r&&r.value)next[k]=JSON.parse(r.value);}catch(e){}
+    }
+    if(!seeded){
+      Object.keys(SEED).forEach(k=>{next[k]=[...SEED[k],...next[k]];});
+      try{for(const k of Object.keys(SEED)){await store.set(k,JSON.stringify(next[k]));}await store.set('seeded','1');}catch(e){}
+    }
+    setData(next);setReady(true);
+  })();},[]);
+
+  const persist=async(k,arr)=>{
+    setData(d=>({...d,[k]:arr}));
+    try{await store.set(k,JSON.stringify(arr));}catch(e){}
+  };
+  const save=(k,item)=>{
+    const arr=data[k];
+    const next=arr.find(x=>x.id===item.id)?arr.map(x=>x.id===item.id?item:x):[item,...arr];
+    persist(k,next);setModal(null);
+  };
+  const del=(k,id)=>{if(window.confirm('确定删除这条记录？')){persist(k,data[k].filter(x=>x.id!==id));}};
+  const openNew=()=>{
+    const it={id:uid()};
+    SCHEMAS[tab].fields.forEach(f=>{
+      it[f.k]=f.t==='bool'?false:f.t==='modules'?[]:f.t==='select'?f.o[0]:'';
+    });
+    setModal({tabKey:tab,item:it,isNew:true});
+  };
+  const openEdit=it=>setModal({tabKey:tab,item:{...it},isNew:false});
+
+  // 过滤 + 排序
+  let list=data[tab]||[];
+  if(q.trim()){const s=q.toLowerCase();list=list.filter(it=>JSON.stringify(it).toLowerCase().includes(s));}
+  if(tab==='venues'){list=[...list].sort((a,b)=>{const x=daysLeft(a.deadline),y=daysLeft(b.deadline);const ax=x===null||x<0?1e9+(x||0):x,ay=y===null||y<0?1e9+(y||0):y;return ax-ay;});}
+
+  if(!ready)return <div className="app"><div className="empty" style={{marginTop:'40px'}}>加载中…</div></div>;
+
+  return <div className="app">
+    <header>
+      <h1>🎓 计算机科研全流程助手</h1>
+      <p>会议期刊 · 模块公式 · 创意拼接 · 投稿追踪 · 实验消融 · 数据集 SOTA</p>
+    </header>
+    <div className="tabs">
+      {TABS.map(t=><div key={t.key} className={"tab"+(tab===t.key?' active':'')} onClick={()=>{setTab(t.key);setQ('');}}>
+        <span>{t.icon}</span>{t.label}<span className="cnt">{(data[t.key]||[]).length}</span>
+      </div>)}
+    </div>
+    <div className="toolbar">
+      <div className="ttl">{TABS.find(t=>t.key===tab).label}<small>共 {(data[tab]||[]).length} 条</small></div>
+      <div className="right">
+        <input className="search" placeholder="🔍 搜索…" value={q} onChange={e=>setQ(e.target.value)}/>
+        <button className="btn" onClick={openNew}>+ 新增</button>
+      </div>
+    </div>
+    {list.length===0?
+      <div className="empty"><div className="ic">{TABS.find(t=>t.key===tab).icon}</div>
+        {q?'没有匹配的记录':'还没有记录，点击右上角「+ 新增」开始吧'}
+      </div>:
+      <div className="grid">
+        {list.map(it=><Card key={it.id} tabKey={tab} it={it} modules={data.modules}
+          onEdit={()=>openEdit(it)} onDel={()=>del(tab,it.id)}/>)}
+      </div>}
+    {modal&&<FormModal {...modal} modules={data.modules} venues={data.venues}
+      onSave={item=>save(modal.tabKey,item)} onClose={()=>setModal(null)}/>}
+  </div>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
